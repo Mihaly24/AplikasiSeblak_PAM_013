@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.roomdb"
+    namespace = "com.example.aplikasiseblak"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.roomdb"
+        applicationId = "com.example.aplikasiseblak"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
