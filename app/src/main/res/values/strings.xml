@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">AplikasiSeblak</string>
+    <string name="home_title">Menu Seblak Prasmanan</string>
+    <string name="btn_tambah_menu">+ Tambah Menu</string>
+    <string name="empty_data">Belum ada menu. Silakan tambah data.</string>
+    <string name="label_total">Total Harga:</string>
+
+    <string name="entry_title">Tambah Menu Baru</string>
+    <string name="edit_title">Edit Menu</string>
+    <string name="label_nama">Nama Topping</string>
+    <string name="hint_nama">Contoh: Ceker Mercon</string>
+    <string name="label_harga">Harga (Rupiah)</string>
+    <string name="hint_harga">Contoh: 2000</string>
+    <string name="label_kategori">Kategori</string>
+    <string name="label_stok">Stok Tersedia</string>
+    <string name="radio_tersedia">Ada</string>
+    <string name="radio_habis">Habis</string>
+
+    <string name="cat_kerupuk">Kerupuk</string>
+    <string name="cat_protein">Protein/Daging</string>
+    <string name="cat_sayur">Sayuran</string>
+
+    <string name="btn_simpan">Simpan</string>
+    <string name="btn_update">Update</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_batal">Batal</string>
+    <string name="confirm_delete">Yakin ingin menghapus menu ini?</string>
+
+    <string name="msg_required">Wajib diisi!</string>
+    <string name="msg_success">Data berhasil disimpan</string>
 </resources>
