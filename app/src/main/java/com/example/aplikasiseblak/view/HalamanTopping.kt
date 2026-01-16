@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -32,7 +34,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -101,37 +105,77 @@ fun HalamanTopping(
 @Composable
 fun ToppingCard(topping: Topping, isSelected: Boolean, onSelect: () -> Unit) {
     Card(
-        modifier = Modifier.width(110.dp).clickable { onSelect() },
+        modifier = Modifier
+            .width(120.dp)
+            .height(160.dp)
+            .padding(4.dp)
+            .clickable { onSelect() },
         elevation = CardDefaults.cardElevation(4.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                Color(0xFFFFEBEE)
-            } else Color.White
-        )
+            containerColor = if (isSelected) Color(0xFFFFEBEE) else Color.White
+        ),
+        shape = RoundedCornerShape(12.dp)
     ) {
-        Box {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+                    .padding(bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                val imageRes = if (topping.foto != 0) topping.foto else R.drawable.bakso
+
                 Image(
-                    painter = painterResource(id = R.drawable.seblak_large),
+                    painter = painterResource(id = imageRes),
                     contentDescription = null,
-                    modifier = Modifier.size(60.dp)
+                    modifier = Modifier.size(70.dp),
+                    contentScale = ContentScale.Fit
                 )
-                Text(topping.nama, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                Text("Rp ${topping.harga.toInt()}", fontSize = 10.sp, color = Color.Gray)
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Nama Menu
+                Text(
+                    text = topping.nama,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    lineHeight = 16.sp,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
-            Icon(
-                imageVector = if (isSelected) Icons.Default.Check else Icons.Default.Add,
-                contentDescription = "Add",
-                tint = Color.White,
+
+            // 2. HARGA
+            Text(
+                text = "Rp ${topping.harga.toInt()}",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = SeblakRed,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 8.dp, bottom = 12.dp)
+            )
+
+            // 3. TOMBOL (+)
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .background(
-                        color = if (isSelected) Color.Green else SeblakRed,
-                        shape = RoundedCornerShape(topStart = 8.dp)
-                    )
-                    .padding(4.dp)
-                    .size(16.dp)
-            )
+                    .padding(8.dp)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(if (isSelected) Color.Green else SeblakRed),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isSelected) Icons.Default.Check else Icons.Default.Add,
+                    contentDescription = "Add",
+                    tint = Color.White,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
