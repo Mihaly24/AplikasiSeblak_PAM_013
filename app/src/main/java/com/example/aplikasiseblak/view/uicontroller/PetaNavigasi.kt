@@ -4,15 +4,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.aplikasiseblak.view.HalamanAdminHome
 import com.example.aplikasiseblak.view.HalamanCheckout
+import com.example.aplikasiseblak.view.HalamanEdit
+import com.example.aplikasiseblak.view.HalamanEntry
 import com.example.aplikasiseblak.view.HalamanLevel
 import com.example.aplikasiseblak.view.HalamanPorsi
 import com.example.aplikasiseblak.view.HalamanTopping
 import com.example.aplikasiseblak.view.HalamanWelcome
+import com.example.aplikasiseblak.view.route.DestinasiAdminHome
 import com.example.aplikasiseblak.view.route.DestinasiCheckout
+import com.example.aplikasiseblak.view.route.DestinasiEdit
+import com.example.aplikasiseblak.view.route.DestinasiEntry
 import com.example.aplikasiseblak.view.route.DestinasiLevel
 import com.example.aplikasiseblak.view.route.DestinasiPorsi
 import com.example.aplikasiseblak.view.route.DestinasiTopping
@@ -34,7 +42,8 @@ fun PetaNavigasi(
         // 1. Halaman Welcome
         composable(route = DestinasiWelcome.route) {
             HalamanWelcome(
-                onNextButtonClicked = { navController.navigate(DestinasiPorsi.route) }
+                onNextButtonClicked = { navController.navigate(DestinasiPorsi.route) },
+                onAdminClicked = { navController.navigate(DestinasiAdminHome.route) }
             )
         }
 
@@ -77,8 +86,35 @@ fun PetaNavigasi(
                 }
             )
         }
+        // rute Admin Home
+        composable(route = DestinasiAdminHome.route) {
+            HalamanAdminHome(
+                onNavigateUp = { navController.navigate(DestinasiWelcome.route) },
+                onAddEntry = { navController.navigate(DestinasiEntry.route) },
+                onEditClick = { toppingId ->
+                    navController.navigate("${DestinasiEdit.route}/$toppingId")
+                }
+            )
+        }
 
-        // Di sini nanti ditambahkan composable untuk Halaman Admin (Home/Entry/Edit)
-        // ...
+        // rute Entry
+        composable(route = DestinasiEntry.route) {
+            HalamanEntry(
+                onNavigateUp = { navController.popBackStack() }
+            )
+        }
+
+        // rute Edit
+        composable(
+            route = DestinasiEdit.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEdit.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            HalamanEdit(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.popBackStack() }
+            )
+        }
     }
 }
