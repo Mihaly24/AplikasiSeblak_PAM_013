@@ -79,8 +79,6 @@ fun HalamanWelcome(
             }
         }
 
-        // Pastikan ada gambar di drawable dengan nama img_seblak_bowl
-        // atau ganti dengan R.drawable.ic_launcher_foreground sementara
         Image(
             painter = painterResource(id = R.drawable.seblak_medium),
             contentDescription = "Seblak Bowl",
