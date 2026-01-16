@@ -18,7 +18,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AplikasiSeblakTheme {
+            AplikasiSeblakTheme(
+                darkTheme = false,
+                dynamicColor = false
+            ){
                 SeblakApp()
             }
         }
