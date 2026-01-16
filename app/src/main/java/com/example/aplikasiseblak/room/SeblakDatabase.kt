@@ -1,19 +1,25 @@
 package com.example.aplikasiseblak.room
 
-import kotlinx.coroutines.flow.Flow
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
 
-interface RepositoriSeblak {
-    fun getAllTopping(): Flow<List<Topping>>
-    fun getToppingStream(id: Int): Flow<Topping?>
-    suspend fun insertTopping(topping: Topping)
-    suspend fun deleteTopping(topping: Topping)
-    suspend fun updateTopping(topping: Topping)
-}
+@Database(entities = [Topping::class], version = 1, exportSchema = false)
+abstract class SeblakDatabase : RoomDatabase() {
+    abstract fun toppingDao(): ToppingDao
 
-class OfflineRepositoriSeblak(private val toppingDao: ToppingDao) : RepositoriSeblak {
-    override fun getAllTopping(): Flow<List<Topping>> = toppingDao.getAllTopping()
-    override fun getToppingStream(id: Int): Flow<Topping?> = toppingDao.getTopping(id)
-    override suspend fun insertTopping(topping: Topping) = toppingDao.insert(topping)
-    override suspend fun deleteTopping(topping: Topping) = toppingDao.delete(topping)
-    override suspend fun updateTopping(topping: Topping) = toppingDao.update(topping)
+    companion object {
+        @Volatile
+        private var Instance: SeblakDatabase? = null
+
+        fun getDatabase(context: Context): SeblakDatabase {
+            return Instance ?: synchronized(this) {
+                Room.databaseBuilder(context, SeblakDatabase::class.java, "seblak_database")
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { Instance = it }
+            }
+        }
+    }
 }
