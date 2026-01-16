@@ -1,0 +1,84 @@
+package com.example.aplikasiseblak.view.uicontroller
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.aplikasiseblak.view.HalamanCheckout
+import com.example.aplikasiseblak.view.HalamanLevel
+import com.example.aplikasiseblak.view.HalamanPorsi
+import com.example.aplikasiseblak.view.HalamanTopping
+import com.example.aplikasiseblak.view.HalamanWelcome
+import com.example.aplikasiseblak.view.route.DestinasiCheckout
+import com.example.aplikasiseblak.view.route.DestinasiLevel
+import com.example.aplikasiseblak.view.route.DestinasiPorsi
+import com.example.aplikasiseblak.view.route.DestinasiTopping
+import com.example.aplikasiseblak.view.route.DestinasiWelcome
+import com.example.aplikasiseblak.viewmodel.OrderViewModel
+import com.example.aplikasiseblak.viewmodel.provider.PenyediaViewModel
+
+@Composable
+fun PetaNavigasi(
+    navController: NavHostController = rememberNavController(),
+    modifier: Modifier = Modifier,
+    viewModelOrder: OrderViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    NavHost(
+        navController = navController,
+        startDestination = DestinasiWelcome.route,
+        modifier = modifier
+    ) {
+        // 1. Halaman Welcome
+        composable(route = DestinasiWelcome.route) {
+            HalamanWelcome(
+                onNextButtonClicked = { navController.navigate(DestinasiPorsi.route) }
+            )
+        }
+
+        // 2. Halaman Pilih Porsi
+        composable(route = DestinasiPorsi.route) {
+            HalamanPorsi(
+                onSelectionChanged = { nama, harga ->
+                    viewModelOrder.setPorsi(nama, harga) // Simpan pilihan ke ViewModel
+                },
+                onNextButtonClicked = { navController.navigate(DestinasiTopping.route) }
+            )
+        }
+
+        // 3. Halaman Pilih Topping
+        composable(route = DestinasiTopping.route) {
+            HalamanTopping(
+                viewModelOrder = viewModelOrder,
+                onBackClick = { navController.popBackStack() },
+                onNextClick = { navController.navigate(DestinasiLevel.route) }
+            )
+        }
+
+        // 4. Halaman Level & Catatan
+        composable(route = DestinasiLevel.route) {
+            HalamanLevel(
+                viewModel = viewModelOrder,
+                onBackClick = { navController.popBackStack() },
+                onNextClick = { navController.navigate(DestinasiCheckout.route) }
+            )
+        }
+
+        // 5. Halaman Checkout (Bayar)
+        composable(route = DestinasiCheckout.route) {
+            HalamanCheckout(
+                viewModel = viewModelOrder,
+                onBackClick = { navController.popBackStack() },
+                onSuccess = {
+                    // Jika sukses, kembali ke awal dan hapus stack history
+                    navController.popBackStack(DestinasiWelcome.route, inclusive = false)
+                }
+            )
+        }
+
+        // Di sini nanti ditambahkan composable untuk Halaman Admin (Home/Entry/Edit)
+        // ...
+    }
+}
