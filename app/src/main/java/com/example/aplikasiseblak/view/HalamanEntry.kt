@@ -81,6 +81,7 @@ fun EntryBody(
 
     // Daftar Gambar Topping (Sesuai aset kamu)
     val availableIcons = listOf(
+        R.drawable.telor,
         R.drawable.bakso,
         R.drawable.bok_choy,
         R.drawable.caisim,

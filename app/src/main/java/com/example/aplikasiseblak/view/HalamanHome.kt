@@ -14,12 +14,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButtonDefaults.Icon
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,6 +45,7 @@ fun HalamanAdminHome(
     onNavigateUp: () -> Unit,
     onAddEntry: () -> Unit,
     onEditClick: (Int) -> Unit,
+    onHistoryClick: () -> Unit, // Callback ini sekarang dipakai
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val homeUiState by viewModel.homeUiState.collectAsState()
@@ -50,8 +53,28 @@ fun HalamanAdminHome(
     Scaffold(
         topBar = { SeblakAppBar("Dashboard Admin", true, onNavigateUp) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddEntry, containerColor = SeblakRed) {
-                Icon(Icons.Default.Add, contentDescription = "Tambah Menu", tint = Color.White)
+            // Menggunakan Column untuk menumpuk tombol
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // 1. Tombol Riwayat
+                SmallFloatingActionButton(
+                    onClick = onHistoryClick,
+                    containerColor = Color.White,
+                    contentColor = SeblakRed
+                ) {
+                    Icon(Icons.Default.DateRange, contentDescription = "Riwayat Pesanan")
+                }
+
+                // 2. Tombol Tambah Menu (Besar, Merah)
+                FloatingActionButton(
+                    onClick = onAddEntry,
+                    containerColor = SeblakRed,
+                    contentColor = Color.White
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Tambah Menu")
+                }
             }
         }
     ) { innerPadding ->

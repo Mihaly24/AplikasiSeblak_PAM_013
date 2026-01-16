@@ -18,3 +18,8 @@ object DestinasiEdit : DestinasiNavigasi {
     const val itemIdArg = "itemId"
     val routeWithArgs = "$route/{$itemIdArg}"
 }
+
+object DestinasiRiwayat : DestinasiNavigasi {
+    override val route = "riwayat"
+    override val titleRes = R.string.app_name
+}

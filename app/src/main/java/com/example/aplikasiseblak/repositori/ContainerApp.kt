@@ -9,6 +9,10 @@ interface AppContainer {
 
 class ContainerApp(private val context: Context) : AppContainer {
     override val repositoriSeblak: RepositoriSeblak by lazy {
-        OfflineRepositoriSeblak(SeblakDatabase.getDatabase(context).toppingDao())
+        val database = SeblakDatabase.getDatabase(context)
+        OfflineRepositoriSeblak(
+            database.toppingDao(),
+            database.transaksiDao()
+        )
     }
 }

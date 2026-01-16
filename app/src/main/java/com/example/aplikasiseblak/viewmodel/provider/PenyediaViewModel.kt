@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.aplikasiseblak.SeblakApplication
 import com.example.aplikasiseblak.viewmodel.EditViewModel
 import com.example.aplikasiseblak.viewmodel.EntryViewModel
+import com.example.aplikasiseblak.viewmodel.HistoryViewModel
 import com.example.aplikasiseblak.viewmodel.HomeViewModel
 import com.example.aplikasiseblak.viewmodel.OrderViewModel
 
@@ -16,7 +17,7 @@ object PenyediaViewModel {
 
         // 1. Initializer untuk OrderViewModel (Pelanggan)
         initializer {
-            OrderViewModel()
+            OrderViewModel(aplikasiSeblak().container.repositoriSeblak)
         }
 
         // 2. Initializer untuk HomeViewModel (Admin)
@@ -35,6 +36,11 @@ object PenyediaViewModel {
                 createSavedStateHandle(),
                 aplikasiSeblak().container.repositoriSeblak
             )
+        }
+
+        // 5. Initializer untuk HistoryViewModel (Riwayat Transaksi)
+        initializer {
+            HistoryViewModel(aplikasiSeblak().container.repositoriSeblak)
         }
     }
 }

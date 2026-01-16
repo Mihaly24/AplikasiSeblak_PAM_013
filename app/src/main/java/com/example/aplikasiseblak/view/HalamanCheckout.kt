@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -25,6 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -41,6 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,25 +63,24 @@ fun HalamanCheckout(
     viewModel: OrderViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    // State untuk pilihan pembayaran (Default: Cash)
     var selectedPayment by remember { mutableStateOf("Cash") }
-    // State untuk memunculkan Popup
     var showDialog by remember { mutableStateOf(false) }
+
+    // Validasi sederhana: Tombol konfirmasi hanya aktif jika nama sudah diisi
+    // (Opsional: Kalau mau wajib isi, uncomment baris di bawah)
+    // val isButtonEnabled = uiState.namaPelanggan.isNotBlank()
 
     Scaffold(
         topBar = { SeblakAppBar("Detail Pesanan", true, onBackClick) }
     ) { innerPadding ->
 
-        // Popup Dialog Sukses
         if (showDialog) {
-            SuccessDialog(
-                onDismiss = {
-                    showDialog = false
-                    viewModel.resetOrder() // Reset pesanan
-                    onSuccess() // Kembali ke Welcome
-                }
-            )
+            SuccessDialog(onDismiss = {
+                viewModel.simpanTransaksi()
+                showDialog = false
+                viewModel.resetOrder()
+                onSuccess()
+            })
         }
 
         Column(
@@ -86,7 +89,27 @@ fun HalamanCheckout(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // --- BAGIAN 1: RINGKASAN ---
+            // --- 1. INPUT NAMA PELANGGAN (BARU) ---
+            Text("Data Pemesan", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = uiState.namaPelanggan,
+                onValueChange = { viewModel.setNamaPelanggan(it) },
+                label = { Text("Nama Anda / Nomor Meja") },
+                placeholder = { Text("Contoh: Budi - Meja 4") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done
+                ),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // --- 2. RINGKASAN (Sama seperti sebelumnya) ---
             Text("Ringkasan:", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -111,43 +134,17 @@ fun HalamanCheckout(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // --- BAGIAN 2: METODE PEMBAYARAN ---
+            // --- 3. METODE PEMBAYARAN (Sama seperti sebelumnya) ---
             Text("Metode Pembayaran", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            // ... (Kode PaymentOptionCard Cash, QRIS, Debit biarkan sama) ...
             Spacer(modifier = Modifier.height(12.dp))
-
-            // Kartu Cash (Hijau Tua)
-            PaymentOptionCard(
-                title = "Cash",
-                iconRes = R.drawable.cash,
-                backgroundColor = Color(0xFF335140),
-                textColor = Color.White,
-                isSelected = selectedPayment == "Cash",
-                onSelect = { selectedPayment = "Cash" }
-            )
-
-            // Kartu QRIS (Putih)
-            PaymentOptionCard(
-                title = "QRIS",
-                iconRes = R.drawable.qris,
-                backgroundColor = Color(0xFFF5F5F5),
-                textColor = Color.Black,
-                isSelected = selectedPayment == "QRIS",
-                onSelect = { selectedPayment = "QRIS" }
-            )
-
-            // Kartu Debit (Biru)
-            PaymentOptionCard(
-                title = "Debit / Credit Card",
-                iconRes = R.drawable.debit,
-                backgroundColor = Color(0xFF4285F4),
-                textColor = Color.White,
-                isSelected = selectedPayment == "Debit",
-                onSelect = { selectedPayment = "Debit" }
-            )
+            PaymentOptionCard("Cash", R.drawable.cash, Color(0xFF335140), Color.White, selectedPayment == "Cash") { selectedPayment = "Cash" }
+            PaymentOptionCard("QRIS", R.drawable.qris, Color(0xFFF5F5F5), Color.Black, selectedPayment == "QRIS") { selectedPayment = "QRIS" }
+            PaymentOptionCard("Debit / Credit Card", R.drawable.debit, Color(0xFF4285F4), Color.White, selectedPayment == "Debit") { selectedPayment = "Debit" }
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // TOTAL & TOMBOL ---
+            // --- 4. TOMBOL TOTAL ---
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -164,8 +161,14 @@ fun HalamanCheckout(
                 }
 
                 Button(
-                    onClick = { showDialog = true }, // Tampilkan Popup
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3E3232)), // Coklat Gelap sesuai mockup
+                    onClick = {
+                        // Cek apakah nama kosong? (Opsional, kalau mau maksa isi)
+                        if (uiState.namaPelanggan.isBlank()) {
+                            // Bisa munculkan Toast atau error, tapi sementara biarkan default "Pelanggan"
+                        }
+                        showDialog = true
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3E3232)),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.height(50.dp)
                 ) {

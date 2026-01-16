@@ -15,6 +15,7 @@ import com.example.aplikasiseblak.view.HalamanEdit
 import com.example.aplikasiseblak.view.HalamanEntry
 import com.example.aplikasiseblak.view.HalamanLevel
 import com.example.aplikasiseblak.view.HalamanPorsi
+import com.example.aplikasiseblak.view.HalamanRiwayat
 import com.example.aplikasiseblak.view.HalamanTopping
 import com.example.aplikasiseblak.view.HalamanWelcome
 import com.example.aplikasiseblak.view.route.DestinasiAdminHome
@@ -23,6 +24,7 @@ import com.example.aplikasiseblak.view.route.DestinasiEdit
 import com.example.aplikasiseblak.view.route.DestinasiEntry
 import com.example.aplikasiseblak.view.route.DestinasiLevel
 import com.example.aplikasiseblak.view.route.DestinasiPorsi
+import com.example.aplikasiseblak.view.route.DestinasiRiwayat
 import com.example.aplikasiseblak.view.route.DestinasiTopping
 import com.example.aplikasiseblak.view.route.DestinasiWelcome
 import com.example.aplikasiseblak.viewmodel.OrderViewModel
@@ -51,7 +53,7 @@ fun PetaNavigasi(
         composable(route = DestinasiPorsi.route) {
             HalamanPorsi(
                 onSelectionChanged = { nama, harga ->
-                    viewModelOrder.setPorsi(nama, harga) // Simpan pilihan ke ViewModel
+                    viewModelOrder.setPorsi(nama, harga)
                 },
                 onNextButtonClicked = { navController.navigate(DestinasiTopping.route) }
             )
@@ -81,30 +83,42 @@ fun PetaNavigasi(
                 viewModel = viewModelOrder,
                 onBackClick = { navController.popBackStack() },
                 onSuccess = {
-                    // Jika sukses, kembali ke awal dan hapus stack history
                     navController.popBackStack(DestinasiWelcome.route, inclusive = false)
                 }
             )
         }
-        // rute Admin Home
+
+        // --- BAGIAN ADMIN ---
+
+        // 6. Rute Admin Home (Dashboard)
         composable(route = DestinasiAdminHome.route) {
             HalamanAdminHome(
                 onNavigateUp = { navController.navigate(DestinasiWelcome.route) },
                 onAddEntry = { navController.navigate(DestinasiEntry.route) },
                 onEditClick = { toppingId ->
                     navController.navigate("${DestinasiEdit.route}/$toppingId")
+                },
+                onHistoryClick = { // <--- INI YANG TADI ERROR
+                    navController.navigate(DestinasiRiwayat.route)
                 }
             )
         }
 
-        // rute Entry
+        // 7. Rute Riwayat Transaksi (BARU)
+        composable(route = DestinasiRiwayat.route) {
+            HalamanRiwayat(
+                onNavigateUp = { navController.popBackStack() }
+            )
+        }
+
+        // 8. Rute Entry (Tambah Menu)
         composable(route = DestinasiEntry.route) {
             HalamanEntry(
                 onNavigateUp = { navController.popBackStack() }
             )
         }
 
-        // rute Edit
+        // 9. Rute Edit (Edit Menu)
         composable(
             route = DestinasiEdit.routeWithArgs,
             arguments = listOf(navArgument(DestinasiEdit.itemIdArg) {
