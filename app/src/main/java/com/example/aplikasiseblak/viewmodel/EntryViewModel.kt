@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.example.aplikasiseblak.R
 import com.example.aplikasiseblak.repositori.RepositoriSeblak
 import com.example.aplikasiseblak.room.Topping
 
@@ -41,6 +42,7 @@ data class DetailTopping(
     val harga: String = "",
     val stok: String = "",
     val kategori: String = "",
+    val foto: Int = 0
 )
 
 // Fungsi konversi dari UI ke Database
@@ -49,7 +51,8 @@ fun DetailTopping.toTopping(): Topping = Topping(
     nama = nama,
     harga = harga.toDoubleOrNull() ?: 0.0,
     stok = stok.toIntOrNull() ?: 0,
-    kategori = kategori
+    kategori = kategori,
+    foto = foto
 )
 
 // Fungsi konversi dari Database ke UI (untuk Edit nanti)
@@ -58,5 +61,6 @@ fun Topping.toDetailTopping(): DetailTopping = DetailTopping(
     nama = nama,
     harga = harga.toString(),
     stok = stok.toString(),
-    kategori = kategori
+    kategori = kategori,
+    foto = foto
 )
